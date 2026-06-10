@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
 
 from itertools import combinations
 from more_itertools import sliding_window

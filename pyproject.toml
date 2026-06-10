@@ -1,0 +1,19 @@
+[project]
+name = "advent-py"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "bitstring>=4.4.0",
+    "more-itertools>=11.1.0",
+    "networkx>=3.6.1",
+    "numpy>=2.4.6",
+    "py-colors>=0.2",
+    "pygraphviz>=1.14",
+    "regex>=2026.5.9",
+    "scipy>=1.17.1",
+    "shapely>=2.1.2",
+    "sympy>=1.14.0",
+    "z3-solver>=4.16.0.0",
+]

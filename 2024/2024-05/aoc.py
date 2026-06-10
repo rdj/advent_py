@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
 
 from functools import cmp_to_key
 from collections import defaultdict
