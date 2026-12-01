@@ -13,10 +13,10 @@ if [ "${DAY}" == "" ]; then
 fi
 
 if [ ! -f "${HEADERS_FILE}" ]; then
-    echo "missing headers file at ${HEADERS_FILE}"
-    echo "should contain your adventofcode.com session cookie in this format:"
-    echo "Cookie: session=0123456789abcdef..."
+    echo "missing headers file at ${HEADERS_FILE}" >&2
+    echo "should contain your adventofcode.com session cookie in this format:" >&2
+    echo "Cookie: session=0123456789abcdef..." >&2
     exit 1
 fi
 
-curl -H "@${HEADERS_FILE}" "https://adventofcode.com/${YEAR}/day/${DAY}/input"
+curl --fail --silent --show-error -H "@${HEADERS_FILE}" "https://adventofcode.com/${YEAR}/day/${DAY}/input"

@@ -1,5 +1,7 @@
 #!/usr/bin/env -S uv run --script
 
+from pathlib import Path
+
 ## Things I used in previous years
 
 # from colors import color  ## pip install py-colors
@@ -36,7 +38,6 @@
 # from more_itertools import sliding_window
 # from multiprocessing import Pool
 # from numpy import transpose
-# from pathlib import Path
 # #from scipy.signal import convolve2d ## pypy3 unsupported
 # from shapely import Polygon
 # from shapely.geometry import box
@@ -78,8 +79,7 @@ def part2(s):
 
 
 def real_input():
-    with open("input.txt", "r") as infile:
-        return infile.read()
+    return Path(__file__).resolve().with_name("input.txt").read_text()
 
 
 def run_all():
