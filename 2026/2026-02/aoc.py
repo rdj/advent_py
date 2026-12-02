@@ -22,11 +22,10 @@ WAYPOINTS = "roygbv"
 
 
 def froto(a, b):
+    n = len(WAYPOINTS)
     i = WAYPOINTS.index(a)
     j = WAYPOINTS.index(b)
-    if j - i == 0:
-        return len(WAYPOINTS)
-    return (j - i) % len(WAYPOINTS)
+    return (j - i) % n or n
 
 
 def part1(s):
