@@ -64,7 +64,7 @@ def run_all():
         print(check, c)
         print()
 
-    print("Part 1 ()")
+    print("Part 1 (145344468)")
     before = time.perf_counter_ns()
     result = part1(real_input())
     elapsed = time.perf_counter_ns() - before
@@ -78,7 +78,7 @@ def run_all():
         print(check, c)
         print()
 
-    print("Part 2 ()")
+    print("Part 2 (145344468)")
     before = time.perf_counter_ns()
     result = part2(real_input())
     elapsed = time.perf_counter_ns() - before
