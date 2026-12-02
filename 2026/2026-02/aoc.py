@@ -1,7 +1,6 @@
 #!/usr/bin/env -S uv run --script
 
 from pathlib import Path
-from collections import Counter
 
 
 ExamplesPart1 = (
@@ -40,12 +39,9 @@ def part1(s):
 
 
 def part2(s):
-    counter = Counter(s.strip())
-    points = [WAYPOINTS[0]] + list(reversed(WAYPOINTS[1:]))
-    parts = []
-    for p in points:
-        parts.append(p * counter[p])
-    return part1("".join(parts))    
+    order = WAYPOINTS[:1] + WAYPOINTS[:0:-1]
+    ordered = "".join(sorted(s.strip(), key=lambda c: order.index(c)))
+    return part1(ordered)
 
 
 def real_input():
