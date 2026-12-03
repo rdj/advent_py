@@ -232,7 +232,9 @@ def part2(s):
 
         dx = x2 - x1
         dy = y2 - y1
-        
+
+        if dy <= 0: continue
+
         c = (x1 - dy, y1 + dx)
         if c not in pts: continue
 
@@ -241,7 +243,7 @@ def part2(s):
 
         n += 1
 
-    return n // 2 # uh there should be a better way to avoid double counting
+    return n
 
 
 def real_input():
