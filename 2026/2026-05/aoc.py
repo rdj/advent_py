@@ -18,41 +18,54 @@ ExamplesPart2 = (
 
 
 def parse(s):
-    return s.strip().split()
+    buts = []
 
+    for b in s.split():
+        b = b[1:-1]
 
-def boop(b, before):
-    b = b[1:-1]
+        if b == "bksp":
+            buts.append(
+                lambda before: "0" if len(before) == 1 else before[:-1]
+            )
 
-    if b == "bksp":
-        if len(before) == 1:
-            return "0"
-        return before[:-1]
+        elif b == "oct":
+            buts.append(
+                lambda before: f"{int(before):o}"
+            )
 
-    if b == "oct":
-        return f"{int(before):o}"
+        elif b.startswith("*"):
+            buts.append(
+                lambda before, n=int(b[1:]): str(n * int(before))
+            )
 
-    if b[0] == "*":
-        return str(int(b[1:]) * int(before))
+        elif b.startswith("/"):
+            buts.append(
+                lambda before, n=int(b[1:]): str(int(before) // n)
+            )
 
-    if b[0] == "/":
-        return str(int(before) // int(b[1:]))
+        elif b.isdigit():
+            buts.append(
+                lambda before, b=b: b if before == "0" else before + b
+            )
 
-    if b.isdigit():
-        if before == "0":
-            return b
-        return "".join([before, b])
+        elif "->" in b:
+            fro, to = b.split("->")
+            buts.append(
+                lambda before, fro=fro, to=to: before.replace(fro, to)
+            )
 
-    fro, to = b.split("->")
-    return before.replace(fro, to)
-        
+        else:
+            raise ValueError(f"Unknown button: {b!r}")
+
+    return buts
+
 
 def result(seq = [], before="0"):
     if len(seq) == 0:
         return before
 
     b, seq = seq[0], seq[1:]
-    return result(seq, boop(b, before))
+    return result(seq, b(before))
 
 
 def part1(s):
@@ -66,7 +79,7 @@ def part2(s):
 
     while q:
         before, b = q.pop()
-        r = boop(b, before)
+        r = b(before)
         if len(r) > 4:
             continue
         if r in seen:
