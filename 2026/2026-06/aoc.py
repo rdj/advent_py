@@ -20,7 +20,7 @@ ExamplesPart1 = (
 )
 
 ExamplesPart2 = (
-    (MultiLineExample, (12, 22)),
+    (MultiLineExample, (12 + 22j)),
 )
 
 
@@ -49,6 +49,7 @@ def classes(g):
     assert((len(edges)//4 + 2)**2 == len(g))
 
     return corners, edges, insides
+
 
 def find_middle(g):
     corners, edges, insides = classes(g)
@@ -159,22 +160,16 @@ def resolve_coords(coords, targets, dim):
         lambda c: rot(rot(rot(flip(c)))),
     ]
 
-    #print(f"{coords=}")
-    #print(f"{targets=}")
-
     want = list(set(coords.keys()) - set(targets.keys()))[0]
 
     for xform in xforms:
         xcoords = {k: xform(c) for k, c in coords.items()}
-        #print(f"{xcoords=}")
         gt_deltas = { k: complex(*targets[k]) - complex(*xcoords[k]) for k in targets.keys() }
-        #print(gt_deltas)
         first, *rest = gt_deltas.values()
-        print(first, rest)
         if all( first == d for d in rest ):
             return complex(*xform(coords[want])) + first
 
-    return 0, 0
+    raise Exception("Could not satisfy constraints")
 
 
 def part2(s, example=False):
