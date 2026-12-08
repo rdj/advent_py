@@ -55,7 +55,11 @@ def triangular_ceil(n):
 def parse(s):
     vals = (line.split()[-1] for line in s.splitlines())
     seed, start, length = vals
-    return seed, int(start), int(length)
+    return (
+        seed,
+        int(start) - 1,  # English "nth character" to string index
+        int(length)
+    )
 
 
 def part1(s):
@@ -73,22 +77,16 @@ def extract(seed, start, length):
         mem[i] = c
 
     def charat(n):
-        # Note, the math formulas are 1-indexed, which adds a lot of random +1/-1
         if n not in mem:
             after_seed = n - len(seed)
-            step, _ = triangular_ceil(after_seed+1)
-            if step == 1:
-                step_first_index = 0
-            else:
-                step_first_index = triangular(step - 1)
+            step, _ = triangular_ceil(after_seed + 1)  # Index to Length (+1)
+            step_first_index = triangular(step - 1)
             index_within_step = after_seed - step_first_index
             index_within_mirror = step - index_within_step - 1
-            index = (step - 1) + index_within_mirror
-            # print(f"{n=} {after_seed=} {step=} {step_first_index=} {index_within_step=} {index_within_mirror=} {index=}")
+            index = (step - 1) + index_within_mirror   # Length to Index (-1)
             mem[n] = charat(index)
         return mem[n]
 
-    start -= 1 # god the one-indexing
     return "".join(charat(n) for n in range(start, start + length))
 
 
