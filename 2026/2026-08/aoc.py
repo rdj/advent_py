@@ -72,10 +72,7 @@ def extract(seed, start, length):
     # memoization first. I sure hope all this work pays off in part 2
     # lol. [EDIT: Oh, good, I guessed correctly.]
 
-    mem = {}
-    for i, c in enumerate(seed):
-        mem[i] = c
-
+    mem = {i: c for i, c in enumerate(seed)}
     def charat(n):
         if n not in mem:
             after_seed = n - len(seed)
