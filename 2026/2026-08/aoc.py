@@ -67,22 +67,17 @@ def part1(s):
 
 
 def extract(seed, start, length):
-    # Ugh there's probably some kind of closed-form thing here but
-    # because of the reversing thing, I'm just going to try sparse
-    # memoization first. I sure hope all this work pays off in part 2
-    # lol. [EDIT: Oh, good, I guessed correctly.]
-
-    mem = {i: c for i, c in enumerate(seed)}
     def charat(n):
-        if n not in mem:
-            after_seed = n - len(seed)
-            step, _ = triangular_ceil(after_seed + 1)  # Index to Length (+1)
-            step_first_index = triangular(step - 1)
-            index_within_step = after_seed - step_first_index
-            index_within_mirror = step - index_within_step - 1
-            index = (step - 1) + index_within_mirror   # Length to Index (-1)
-            mem[n] = charat(index)
-        return mem[n]
+        if n < len(seed):
+            return seed[n]
+
+        after_seed = n - len(seed)
+        step, _ = triangular_ceil(after_seed + 1)  # Index to Length (+1)
+        step_first_index = triangular(step - 1)
+        index_within_step = after_seed - step_first_index
+        index_within_mirror = step - index_within_step - 1
+        index = (step - 1) + index_within_mirror   # Length to Index (-1)
+        return charat(index)
 
     return "".join(charat(n) for n in range(start, start + length))
 
