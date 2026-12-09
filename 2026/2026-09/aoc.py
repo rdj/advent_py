@@ -1,61 +1,7 @@
 #!/usr/bin/env -S uv run --script
 
+from collections import deque
 from pathlib import Path
-
-## Things I used in previous years
-
-# from colors import color  ## pip install py-colors
-
-# from bitstring import Bits, BitStream
-# from collections import Counter
-# from collections import defaultdict
-# from collections import deque
-# from copy import deepcopy
-# from dataclasses import dataclass, astuple, replace
-# from enum import Enum, IntEnum, auto
-# from fractions import Fraction
-# from functools import cache, cached_property
-# from functools import cmp_to_key
-# from functools import lru_cache
-# from functools import partial
-# from functools import reduce
-# from heapq import heappush, heappop
-# from heapq import nlargest # works on any iterable
-# from itertools import combinations
-# from itertools import count
-# from itertools import cycle
-# from itertools import groupby
-# from itertools import islice
-# from itertools import pairwise
-# from itertools import permutations
-# from itertools import product    ## Cartesian product
-# from math import log
-# from math import prod
-# from math import sqrt
-# from more_itertools import batched
-# from more_itertools import chunked
-# from more_itertools import ilen
-# from more_itertools import sliding_window
-# from multiprocessing import Pool
-# from numpy import transpose
-# #from scipy.signal import convolve2d ## pypy3 unsupported
-# from shapely import Polygon
-# from shapely.geometry import box
-# from typing import NamedTuple
-# import _md5
-# import cProfile
-# import functools as ft
-# import itertools as it
-# import json
-# import math
-# import networkx as nx
-# import numpy as np
-# import operator as op
-# import pygraphviz as pgv
-# import re
-# import regex # supports overlapped matches, recursive subpatterns (?<foo>...(?&foo)*...)
-# import sympy
-# import z3 # pip install z3-solver
 
 
 MultiLineExample0 = """\
@@ -93,17 +39,18 @@ ExamplesPart1 = (
 )
 
 ExamplesPart2 = (
-    (MultiLineExample1, None),
+    (MultiLineExample1, 662985),
+    (MultiLineExample2, 2663193),
 )
 
 
 PrintTimeByType = {
     "#": 0,
     ".": 0,
-    "|": 2, 
-    "-": 3, 
-    "F": 5, 
-    "7": 7, 
+    "|": 2,
+    "-": 3,
+    "F": 5,
+    "7": 7,
     "L": 11,
     "J": 13,
 }
@@ -144,54 +91,104 @@ DIRS_TO_SYMS = {d: s for s, d in SYMS_TO_DIRS.items()}
 def sort_dirs(dl):
     return tuple(sorted(dl, key=lambda d: DIRECTIONS.index(d)))
 
-    
-def deduce(a):
+
+def part1(s):
+    a = parse(s)
+    deduce(a)
+    return print_time(a)
+
+
+def deduce(a, fully=False):
 
     def get(c):
         x, y = int(c.real), int(c.imag)
         if 0 <= x < len(a[0]) and 0 <= y < len(a):
             return a[y][x]
         return None
-        
-    
-    changes = 0
-    for y in range(len(a)):
-        for x in range(len(a[0])):
-            c = complex(x, y)
-            if get(c) != ".":
-                continue
-            
-            open = []
-            forced = []
-            for d in DIRECTIONS:
-                if n := get(c+d):
-                    if n == "#":
-                        continue
-                    if n == ".":
+
+    work = deque(
+        complex(x, y)
+        for y, row in enumerate(a)
+        for x, tile in enumerate(row)
+        if tile != "#"
+    )
+
+    tile_count = len(work)
+    remote_neighbor = {c: c for c in work} if fully else None
+    connected = set()
+    forbidden = set()
+
+    # Part 2 requires a single loop containing every trace tile.
+    # Track each path's endpoints as remote neighbors, initially
+    # treating each tile as a path of length zero. Connecting two
+    # paths makes their opposite endpoints remote neighbors.
+    # If those endpoints are adjacent, forbid connecting them
+    # unless the merged path spans the entire board.
+    def connect(p, q):
+        if not fully:
+            return
+
+        edge = frozenset((p, q)) # use set to match both p,q and q,p
+        if edge in connected:
+            return
+        connected.add(edge)
+
+        # Final connection is ok
+        if remote_neighbor[p] == q:
+            assert len(connected) == tile_count
+            remote_neighbor.clear()
+            return
+
+        pn = remote_neighbor.pop(p)
+        qn = remote_neighbor.pop(q)
+        remote_neighbor[pn] = qn
+        remote_neighbor[qn] = pn
+
+        if pn - qn in DIRECTIONS:
+            closing = frozenset((pn, qn))
+            if closing not in connected and len(connected) < tile_count - 1:
+                forbidden.add(closing)
+                work.extend((pn, qn))
+
+    while work:
+        c = work.popleft()
+
+        if (t := get(c)) != ".":
+            for d in SYMS_TO_DIRS[t]:
+                connect(c, c+d)
+            continue
+
+        open = []
+        forced = []
+        for d in DIRECTIONS:
+            if n := get(c+d):
+                if n == "#":
+                    continue
+                if n == ".":
+                    if frozenset((c, c+d)) not in forbidden:
                         open.append(d)
-                    elif -d in SYMS_TO_DIRS[n]:
-                        forced.append(d)
-            t = None
-            if len(forced) == 2:
-                t = DIRS_TO_SYMS[sort_dirs(forced)]
-            elif len(forced) + len(open) == 2:
-                t = DIRS_TO_SYMS[sort_dirs(forced + open)]
+                elif -d in SYMS_TO_DIRS[n]:
+                    forced.append(d)
 
-            if t:
-                a[y][x] = t
-                changes += 1
-                
-    return changes > 0
+        connections = None
+        if len(forced) == 2:
+            connections = sort_dirs(forced)
+        elif len(forced) + len(open) == 2:
+            connections = sort_dirs(forced + open)
 
+        if connections:
+            x, y = int(c.real), int(c.imag)
+            a[y][x] = DIRS_TO_SYMS[connections]
+            for d in connections:
+                connect(c, c+d)
+            work.extend(c+d for d in open)
 
-def part1(s):
-    a = parse(s)
-    while deduce(a): pass
-    return print_time(a)
-
+    assert not remote_neighbor
 
 def part2(s):
-    return "TODO"
+    a = parse(s)
+    deduce(a, fully=True)
+    return print_time(a)
 
 
 def real_input():
@@ -222,7 +219,7 @@ def run_all():
         print(check, c)
         print()
 
-    print("Part 2 ()")
+    print("Part 2 (8827908951)")
     before = time.perf_counter_ns()
     result = part2(real_input())
     elapsed = time.perf_counter_ns() - before
