@@ -194,20 +194,6 @@ class ProblemSpec:
         return new_weights
 
 
-    def final_answer(self, weights):
-        G = self.build_graph(self.recursives["T"], weights)
-
-        origins = ((0, y, "W") for y in range(self.dim))
-        origins = [n for n in origins if n in G]
-
-        goals = [(self.dim - 1, y, "E") for y in range(self.dim)]
-        goals = [n for n in goals if n in G]
-
-        dist, _ = nx.multi_source_dijkstra(G, origins)
-
-        return min(dist[g] for g in goals if g in dist)
-
-
 def compute_initial_weights(room, doors):
     weights = {}
 
@@ -246,9 +232,9 @@ def parse(s):
 def part1(s):
     spec = parse(s)
     weights = spec.initial_weights()
-    for _ in range(8):
+    for _ in range(9):
         weights = spec.next_weights(weights)
-    return spec.final_answer(weights)
+    return weights["T"]["EW"]
 
 
 def part2(s):
