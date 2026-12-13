@@ -132,6 +132,23 @@ class ProblemSpec:
         #
         # Established for mundane rooms:
         #  - Single door in the middle of each side
+        #
+        # If the real input follows the pattern of the example, the
+        # fixed door locations will hold for the recursive rooms as
+        # well. See scratch.txt for some of my exploration.
+
+
+        # Base graph is a networkx graph with a node for each
+        # connection between subrooms in a recursive room definition.
+        #
+        # The whole approach here is to reduce each room to a series
+        # of weights, bottom-up, and then the top-level can be solved
+        # at native size (19x19) instead of the unhinged recursive
+        # expansion size.
+        #
+        # The simplicity of the connections made me think I was also
+        # going to have to do some kind of node collapse graph
+        # simplification, but that did not prove necessary.
 
         G = nx.Graph()
         for y0 in range(self.dim):
