@@ -71,10 +71,6 @@ ExamplesPart1 = (
     (MultiLineExample, 19472200),
 )
 
-ExamplesPart2 = (
-    (MultiLineExample, None),
-)
-
 
 def addpt(a, b):
     x0, y0 = a
